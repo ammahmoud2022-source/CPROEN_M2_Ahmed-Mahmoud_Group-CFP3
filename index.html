@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed-Use Parametric Building – Option 3 | CPROEN M2 – Ahmed Mahmoud (Group CFP3)</title>
+<meta name="claude:search" content="A slide-deck web page presenting a parametric mixed-use building made in Rhino and Grasshopper and exported to Revit. Dark slides with screenshots, a compliance table and a gallery of design variations; navigate with arrow keys or Prev/Next. Also known as a project presentation or portfolio deck.">
+<meta name="description" content="Parametric Rhino + Grasshopper algorithm that generates a mixed-use building and outputs a native Revit model through Rhino.Inside.Revit.">
+<style>
+:root{
+  --bg:#0f1418; --panel:#161d22; --ink:#eef2f4; --muted:#9aa8b1; --line:#26323a;
+  --accent:#e9934f; --glass:#7fb1d9; --ok:#5fbf7a; --slab:#c9cdd0;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+.deck{position:relative;height:100%;width:100%}
+.slide{position:absolute;inset:0;display:none;padding:5.5vh 6vw 9vh;overflow:auto}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.05;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.1;margin-bottom:1.6rem}
+h3{font-size:1rem;font-weight:600;margin-bottom:.4rem}
+p,li{color:var(--muted);line-height:1.55;font-size:clamp(.92rem,1.05vw,1.05rem)}
+p strong,li strong{color:var(--ink);font-weight:600}
+ul{list-style:none}
+ul.bul li{padding-left:1.1rem;position:relative;margin:.35rem 0}
+ul.bul li::before{content:"";position:absolute;left:0;top:.62em;width:.42rem;height:2px;background:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1.15fr;gap:4vw;align-items:center;flex:1}
+.grid2.rev{grid-template-columns:1.15fr 1fr}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+figure{background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+figure.dark{background:#9da4ab}
+figure img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain}
+figcaption{font-size:.78rem;color:#4a555c;background:#eef1f3;padding:.45rem .7rem}
+.grid3 figure,.grid4 figure{align-self:start}
+.grid3 figure img{height:46vh;width:100%;object-fit:contain}
+.grid4 figure img{height:27vh;width:100%;object-fit:contain}
+figure.dark img{background:#9da4ab}
+.stat{border-top:2px solid var(--accent);padding-top:.7rem}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.6rem,2.6vw,2.4rem);color:var(--ink)}
+.stat span{font-size:.82rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,.95vw,.95rem)}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+td{color:#d7dee2}
+td.ok{color:var(--ok);font-weight:600;white-space:nowrap}
+td code,p code,li code{font-family:var(--mono);font-size:.85em;color:var(--glass);background:#1b252c;padding:.05rem .3rem;border-radius:3px}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.8rem .9rem}
+.stage .n{font-family:var(--mono);font-size:.75rem;color:var(--accent)}
+.stage h3{margin:.2rem 0 .3rem}
+.stage p{font-size:.82rem;line-height:1.4}
+.tag{display:inline-block;font-size:.72rem;padding:.15rem .5rem;border:1px solid var(--line);border-radius:20px;color:var(--muted);margin:.15rem .2rem 0 0}
+.title-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1.4rem;max-width:62rem}
+.title-meta{display:flex;gap:2.2rem;flex-wrap:wrap;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:1rem}
+.title-bg{position:absolute;right:0;top:0;bottom:0;width:48%;background:url(images/09_Revit_3D_Final.jpg) center/contain no-repeat #fff;opacity:.95}
+.title-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(15,20,24,.15) 35%,rgba(15,20,24,0) 60%)}
+.slide.title{padding-right:52%}
+.nav{position:fixed;left:0;right:0;bottom:0;height:5.2vh;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;border-top:1px solid var(--line);background:rgba(15,20,24,.92);font-size:.8rem;color:var(--muted);z-index:5}
+.nav button{background:none;border:1px solid var(--line);color:var(--ink);padding:.35rem .8rem;border-radius:4px;cursor:pointer;font-size:.8rem}
+.nav button:hover{border-color:var(--accent)}
+.bar{position:fixed;left:0;bottom:5.2vh;height:2px;background:var(--accent);transition:width .3s;z-index:6}
+.note{font-size:.8rem;color:var(--muted);border-left:2px solid var(--glass);padding-left:.8rem;margin-top:1rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem;margin-right:1rem;font-size:.8rem;color:var(--muted)}
+.legend i{width:.8rem;height:.8rem;border-radius:2px;display:inline-block}
+@media (max-width:900px){
+  html,body{overflow:auto}
+  .slide{position:relative;display:flex!important;flex-direction:column;min-height:auto;padding:3rem 1.2rem;border-bottom:1px solid var(--line)}
+  .grid2,.grid2.rev{grid-template-columns:1fr}
+  .grid3,.grid4,.stages{grid-template-columns:1fr 1fr}
+  .slide.title{padding-right:1.2rem}.title-bg{display:none}
+  .nav,.bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <div class="title-bg"></div>
+  <div class="title-wrap">
+    <div class="kicker">CPROEN · Module 2 · Parametric Design → BIM</div>
+    <h1>Mixed-Use Parametric Building<br><em style="color:var(--accent);font-style:normal">Option 3 — simple RC frame</em></h1>
+    <p style="max-width:40rem">A Rhino + Grasshopper algorithm that takes a plot curve, generates a podium with three office blocks, checks every rule of the brief and writes the result to Revit as native elements through Rhino.Inside.Revit.</p>
+    <div class="title-meta"><span><strong style="color:var(--ink)">Ahmed Mahmoud</strong> · Group CFP3</span><span>Rhino 8 · Grasshopper · Rhino.Inside.Revit · Revit 2024</span><span>Use ← → to navigate</span></div>
+  </div>
+</section>
+
+<!-- 2 BRIEF -->
+<section class="slide">
+  <div class="kicker">01 · The brief</div>
+  <h2>What the algorithm had to do</h2>
+  <div class="grid2">
+    <ul class="bul">
+      <li>Plot of <strong>6,786 m²</strong>; input = one or more curves → one BIM model per input.</li>
+      <li>Lower part (commerce, leisure, culture): <strong>max. 2 floors, max. 9 m</strong>, about <strong>5,000 m²</strong> gross.</li>
+      <li>Implantation <strong>≤ 60 %</strong> of the plot.</li>
+      <li>Ground floor: at least one <strong>double-height convex space ≥ 300 m²</strong>.</li>
+      <li>Upper part: offices <strong>≤ 10,000 m²</strong> gross.</li>
+      <li>Outside spaces (balconies / terraces / carved spaces) with a <strong>parametric amount</strong>.</li>
+      <li>User can <strong>move the upper volumes</strong> and ideally change their shape.</li>
+      <li>Output: <strong>slabs (inside / outside), columns, envelope</strong> (opaque + transparent).</li>
+      <li>Final output as <strong>native Revit elements</strong> with Rhino.Inside.Revit.</li>
+    </ul>
+    <figure><img src="images/15_GH_Project_Overview.jpg" alt="Project overview panel in Grasshopper"><figcaption>The PROJECT OVERVIEW panel at the start of the Grasshopper file</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3 CONCEPT -->
+<section class="slide">
+  <div class="kicker">02 · Design concept</div>
+  <h2>One 8 × 8 m grid, a podium and three office blocks</h2>
+  <div class="grid2">
+    <div>
+      <p>A two-storey <strong>podium</strong> holds commerce, leisure and the cultural hall. Three <strong>office blocks</strong> stand on its roof. Every block is placed on the same 8 m grid as the podium, so block columns land on podium columns and run straight to the ground — <strong>no transfer beams</strong>.</p>
+      <div class="grid3" style="margin-top:2rem">
+        <div class="stat"><b>4,736 m²</b><span>podium gross area (GF + L1)</span></div>
+        <div class="stat"><b>9,216 m²</b><span>office gross area</span></div>
+        <div class="stat"><b>38 %</b><span>implantation (2,560 m²)</span></div>
+        <div class="stat"><b>384 m²</b><span>double-height hall</span></div>
+        <div class="stat"><b>2,051 m²</b><span>outside space</span></div>
+        <div class="stat"><b>9.0 m</b><span>podium height (2 × 4.5 m)</span></div>
+      </div>
+    </div>
+    <figure><img src="images/09_Revit_3D_Final.jpg" alt="Final Revit model"><figcaption>Final model in Revit, written by the algorithm</figcaption></figure>
+  </div>
+</section>
+
+<!-- 4 ALGORITHM -->
+<section class="slide">
+  <div class="kicker">03 · The algorithm</div>
+  <h2>Eleven stages, read left to right</h2>
+  <div class="stages">
+    <div class="stage"><div class="n">01</div><h3>Site</h3><p>Pick a plot with <code>Site Index</code>, check it is closed, area, 60 % limit.</p></div>
+    <div class="stage"><div class="n">02</div><h3>Podium outline</h3><p>Bays × 8 m grid, centred on the plot.</p></div>
+    <div class="stage"><div class="n">03</div><h3>Hall</h3><p>24 × 16 m double-height hall placed in bays.</p></div>
+    <div class="stage"><div class="n">04</div><h3>Podium floors</h3><p>GF, L1 with hall void, podium roof, GFA.</p></div>
+    <div class="stage"><div class="n">05</div><h3>Podium structure</h3><p>Columns and beams on the grid; none inside the hall.</p></div>
+    <div class="stage"><div class="n">06</div><h3>Blocks</h3><p>Three blocks moved and sized with integer bay sliders.</p></div>
+    <div class="stage"><div class="n">07</div><h3>Block floors + terrace</h3><p>Floor plates, office GFA, roof terrace.</p></div>
+    <div class="stage"><div class="n">08</div><h3>Envelope</h3><p>Spandrel + glass per floor (preview geometry).</p></div>
+    <div class="stage"><div class="n">09</div><h3>Checks</h3><p>Ten True/False tests, one per rule of the brief.</p></div>
+    <div class="stage"><div class="n">10</div><h3>Revit</h3><p>Levels, slabs, columns, beams, walls via Rhino.Inside.</p></div>
+    <div class="stage"><div class="n">11</div><h3>Outside spaces + envelope</h3><p>Balconies, doors, inside/outside slabs, parapets.</p></div>
+    <div class="stage" style="border-style:dashed"><div class="n">+</div><h3>Documented</h3><p>Every stage has a pseudo-code panel; relays keep wires short.</p></div>
+  </div>
+  <p class="note" style="margin-top:1.4rem">Each stage is a coloured group on the canvas with its own pseudo-code panel above it. Wires that cross stages pass through relays, so the canvas reads like a document from left to right.</p>
+</section>
+
+<!-- 5 COMPLIANCE TABLE -->
+<section class="slide">
+  <div class="kicker">04 · Compliance</div>
+  <h2>Every rule of the brief, checked by the algorithm</h2>
+  <table>
+    <tr><th>Requirement</th><th>Target</th><th>Result</th><th>How the algorithm ensures it</th><th>Check</th></tr>
+    <tr><td>Lower part floors / height</td><td>≤ 2 floors, ≤ 9 m</td><td>2 × 4.5 = 9.0 m</td><td>Fixed 2 podium levels; <code>Podium &lt;= 9 m</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Lower part gross area</td><td>≈ 5,000 m²</td><td>4,736 m²</td><td>GF + L1 − hall void; <code>Podium GFA ~5000</code> (±10 %)</td><td class="ok">✓ True</td></tr>
+    <tr><td>Implantation</td><td>≤ 60 % of plot</td><td>2,560 m² (38 %)</td><td>Footprint vs. 0.60 × plot area; <code>Footprint OK</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Double-height convex space</td><td>≥ 300 m² in GF</td><td>384 m² rectangle</td><td>Void in L1 slab, no inner columns; <code>Hall &gt;= 300 m2</code>, <code>Hall Not On Facade</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Offices (upper part)</td><td>≤ 10,000 m²</td><td>9,216 m²</td><td>3 blocks × 256 m² × 12 floors; <code>Office GFA OK</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Outside spaces, parametric</td><td>balconies / terraces</td><td>2,051 m²</td><td>Roof terrace + balconies driven by 6 sliders; <code>Has Outside Spaces</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Move / reshape upper volumes</td><td>position + shape</td><td>bay sliders</td><td><code>Block i X/Y</code>, width, depth, floors; <code>No Block Overlap</code>, <code>Blocks Inside Podium</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Slabs inside / outside</td><td>differentiated</td><td>38 inside · 76 outside</td><td>Two Revit floor types</td><td class="ok">✓</td></tr>
+    <tr><td>Columns + envelope</td><td>opaque + transparent</td><td>428 columns · 1,201 walls</td><td>Spandrels/parapets (walls) + curtain walls/doors</td><td class="ok">✓</td></tr>
+    <tr><td>One or more input curves</td><td>BIM per input</td><td>3 plots tested</td><td><code>Site Index</code> picks the curve; <code>Podium Inside Site</code></td><td class="ok">✓ True</td></tr>
+    <tr><td>Native Revit output</td><td>Rhino.Inside.Revit</td><td>0 Revit warnings</td><td>Stage 10 + 11 Revit components</td><td class="ok">✓</td></tr>
+  </table>
+</section>
+
+<!-- 6 PODIUM -->
+<section class="slide">
+  <div class="kicker">05 · Lower part</div>
+  <div class="grid2">
+    <div>
+      <h2>Podium: 2 floors, 9 m, about 5,000 m²</h2>
+      <ul class="bul">
+        <li><strong>64 × 40 m</strong> = 8 × 5 bays of 8 m, centred on the plot centroid.</li>
+        <li>Two floors of <strong>4.5 m</strong> → 9.0 m total, exactly the limit.</li>
+        <li>GF 2,560 m² + L1 2,176 m² (with the hall void) = <strong>4,736 m²</strong>.</li>
+        <li>Footprint 2,560 m² = <strong>38 %</strong> of the 6,786 m² plot (limit 60 %).</li>
+        <li>Roof of the podium becomes an <strong>accessible terrace</strong> of 1,792 m².</li>
+      </ul>
+      <p class="note">Sliders: <code>Podium Bays X/Y</code>, <code>Podium Floor Height</code>, <code>Podium Offset X/Y</code>, <code>Grid Size (m)</code>.</p>
+    </div>
+    <figure class="dark"><img src="images/01_Base_Design_Site1.jpg" alt="Base design"><figcaption>Base design on the real plot (Grasshopper preview)</figcaption></figure>
+  </div>
+</section>
+
+<!-- 7 HALL -->
+<section class="slide">
+  <div class="kicker">06 · Cultural space</div>
+  <div class="grid2 rev">
+    <figure><img src="images/16_Revit_Double_Height_Hall.jpg" alt="Double height hall"><figcaption>Revit view cut at 7 m: the void in the L1 slab and the hall without inner columns</figcaption></figure>
+    <div>
+      <h2>Double-height hall, 384 m²</h2>
+      <ul class="bul">
+        <li>A <strong>24 × 16 m rectangle</strong> (3 × 2 bays): convex by definition.</li>
+        <li>Height = both podium floors (<strong>9 m</strong>). The L1 slab gets an opening of the same shape.</li>
+        <li>Columns inside the hall are removed; L1 beams inside the void are culled.</li>
+        <li>Placed <strong>inside the plan</strong>, one bay away from the façade, and not under any block, so no column above has to be transferred.</li>
+      </ul>
+      <p class="note">Checks: <code>Hall &gt;= 300 m2</code> and <code>Hall Not On Facade</code> (all 4 corners strictly inside the podium).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 OFFICES + MOVE -->
+<section class="slide">
+  <div class="kicker">07 · Upper part</div>
+  <h2>Offices that can move and change shape</h2>
+  <div class="grid3">
+    <figure class="dark"><img src="images/01_Base_Design_Site1.jpg" alt=""><figcaption>Base: 3 × (16 × 16 m) × 12 floors</figcaption></figure>
+    <figure class="dark"><img src="images/03_Blocks_Moved.jpg" alt=""><figcaption>Blocks moved with <code>Block i X/Y (bays)</code></figcaption></figure>
+    <figure class="dark"><img src="images/04_Blocks_Different_Shape.jpg" alt=""><figcaption>New shape: 16 × 24 m, 8 floors</figcaption></figure>
+  </div>
+  <p style="margin-top:1.2rem">Position and size are integer sliders <strong>in bays</strong>, so a block always sits on the podium grid. The checks <code>No Block Overlap</code>, <code>Blocks Inside Podium</code> and <code>Office GFA OK</code> turn False as soon as a move breaks a rule. All three variants keep <strong>9,216 m²</strong> of offices.</p>
+</section>
+
+<!-- 9 OUTSIDE SPACES -->
+<section class="slide">
+  <div class="kicker">08 · Outside spaces</div>
+  <div class="grid2">
+    <div>
+      <h2>Balconies and terrace with a parametric amount</h2>
+      <ul class="bul">
+        <li><strong>Roof terrace</strong> on the podium: podium roof minus the blocks (1,792 m²).</li>
+        <li><strong>Balconies</strong>: one per bay, centred between columns, on the south and/or north façade.</li>
+        <li>Each balcony has a <strong>3.0 m sliding glass door</strong>, a <strong>20 mm glass guard</strong> on three sides and a 1.1 m handrail.</li>
+        <li>Total outside area is reported in <code>Outside Area (m2)</code>.</li>
+      </ul>
+      <p class="note">Sliders: <code>Balcony Width (m)</code> · <code>Balcony Depth</code> · <code>Balcony Bays</code> · <code>Balcony Facades</code> · <code>Balcony Every N Floors</code> · <code>Balcony Start Floor</code></p>
+    </div>
+    <figure><img src="images/10_Revit_Balcony_Closeup.jpg" alt="Balcony close-up"><figcaption>Balcony in Revit: door bay, side spandrels, glass guard</figcaption></figure>
+  </div>
+</section>
+
+<!-- 10 BALCONY VARIANTS -->
+<section class="slide">
+  <div class="kicker">08 · Outside spaces</div>
+  <h2>Same algorithm, three amounts of outside space</h2>
+  <div class="grid3">
+    <figure class="dark"><img src="images/06_South_Balconies_Only.jpg" alt=""><figcaption>South only, every 3 floors → 1,878 m²</figcaption></figure>
+    <figure class="dark"><img src="images/01_Base_Design_Site1.jpg" alt=""><figcaption>Both façades, every 2 floors → 2,051 m²</figcaption></figure>
+    <figure class="dark"><img src="images/05_More_Balconies.jpg" alt=""><figcaption>4.5 × 1.8 m, every floor → 2,861 m²</figcaption></figure>
+  </div>
+  <div class="legend" style="margin-top:1rem"><span><i style="background:var(--slab)"></i>inside slabs</span><span><i style="background:var(--accent)"></i>outside slabs</span><span><i style="background:#46464b"></i>spandrels</span><span><i style="background:var(--glass)"></i>glass</span></div>
+</section>
+
+<!-- 11 SLABS + ENVELOPE -->
+<section class="slide">
+  <div class="kicker">09 · BIM output</div>
+  <div class="grid2 rev">
+    <figure><img src="images/11_Revit_Block_Roof_Corner.jpg" alt="Roof corner"><figcaption>Block corner: spandrel bands, glazing with mullions, parapet, balconies</figcaption></figure>
+    <div>
+      <h2>Slabs, columns and envelope</h2>
+      <table>
+        <tr><th>Element</th><th>Revit type</th><th>Count</th></tr>
+        <tr><td>Inside slabs</td><td><code>OPT3 Inside Slab 225mm</code></td><td>38</td></tr>
+        <tr><td>Outside slabs (terrace, roofs, balconies)</td><td><code>OPT3 Outside Slab 225mm</code></td><td>76</td></tr>
+        <tr><td>Columns, one per storey</td><td>Concrete 450 × 600</td><td>428</td></tr>
+        <tr><td>Beams, top = top of slab</td><td>Concrete 300 × 600</td><td>611</td></tr>
+        <tr><td>Opaque: spandrel bands + parapets</td><td><code>OPT3 Spandrel 200mm</code></td><td>501</td></tr>
+        <tr><td>Transparent: façade glass</td><td><code>OPT3 Glazing 1.5m</code></td><td>412</td></tr>
+        <tr><td>Balcony sliding doors</td><td><code>OPT3 Balcony Sliding Door 3.0m</code></td><td>72</td></tr>
+        <tr><td>Balcony glass guards + railings</td><td>20 mm glass + 1.1 m rail</td><td>216 + 72</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 12 STRUCTURE -->
+<section class="slide">
+  <div class="kicker">10 · Structural concept</div>
+  <div class="grid2">
+    <div>
+      <h2>A simple, buildable RC frame</h2>
+      <ul class="bul">
+        <li><strong>Single 8 × 8 m grid</strong> from foundation to roof: block columns continue the podium columns.</li>
+        <li><strong>One column per storey</strong> (base level → level above), vertical style, 450 × 600 mm.</li>
+        <li><strong>Beams 300 × 600 mm</strong> with z-justification Top, so the top of beam is the top of slab.</li>
+        <li><strong>225 mm slabs</strong> with a 0.35 m edge overhang, so edge columns sit fully inside the slab.</li>
+        <li>Spandrel band starts 0.6 m below each level and covers the edge beam; glass runs from +0.9 m to the beam soffit.</li>
+        <li>Corner walls are extended by half their thickness, so every corner closes without joins.</li>
+        <li><strong>15 levels</strong> (OPT3 L0–L14) and <strong>0 warnings</strong> in the Revit model.</li>
+      </ul>
+    </div>
+    <figure><img src="images/16_Revit_Double_Height_Hall.jpg" alt="Structure"><figcaption>Podium structure: columns on the grid, no columns in the hall</figcaption></figure>
+  </div>
+</section>
+
+<!-- 13 RESILIENCE -->
+<section class="slide">
+  <div class="kicker">11 · Resilience</div>
+  <h2>One algorithm, any plot</h2>
+  <div class="grid3">
+    <figure class="dark"><img src="images/01_Base_Design_Site1.jpg" alt=""><figcaption>Plot 1 – the given 6,786 m² plot</figcaption></figure>
+    <figure class="dark"><img src="images/07_Test_Site_2_Rectangle.jpg" alt=""><figcaption>Plot 2 – rectangle (test)</figcaption></figure>
+    <figure class="dark"><img src="images/08_Test_Site_3_Pentagon.jpg" alt=""><figcaption>Plot 3 – pentagon (test)</figcaption></figure>
+  </div>
+  <p style="margin-top:1.2rem"><code>Site Boundary</code> holds several curves and <code>Site Index</code> picks one. The podium is centred on the selected plot and all ten checks are re-evaluated; they stayed <strong>True on all three plots</strong>. Data trees are flattened or grafted on purpose at each stage, so lists of blocks, levels and bays always line up.</p>
+</section>
+
+<!-- 14 GALLERY -->
+<section class="slide">
+  <div class="kicker">12 · Variations</div>
+  <h2>Outputs of the same Grasshopper file</h2>
+  <div class="grid4">
+    <figure class="dark"><img src="images/01_Base_Design_Site1.jpg" alt=""><figcaption>01 Base design</figcaption></figure>
+    <figure class="dark"><img src="images/02_Base_Design_From_North.jpg" alt=""><figcaption>02 Seen from the north</figcaption></figure>
+    <figure class="dark"><img src="images/03_Blocks_Moved.jpg" alt=""><figcaption>03 Blocks moved</figcaption></figure>
+    <figure class="dark"><img src="images/04_Blocks_Different_Shape.jpg" alt=""><figcaption>04 Different block shape</figcaption></figure>
+    <figure class="dark"><img src="images/05_More_Balconies.jpg" alt=""><figcaption>05 More balconies</figcaption></figure>
+    <figure class="dark"><img src="images/06_South_Balconies_Only.jpg" alt=""><figcaption>06 South balconies only</figcaption></figure>
+    <figure class="dark"><img src="images/07_Test_Site_2_Rectangle.jpg" alt=""><figcaption>07 Test plot 2</figcaption></figure>
+    <figure class="dark"><img src="images/08_Test_Site_3_Pentagon.jpg" alt=""><figcaption>08 Test plot 3</figcaption></figure>
+  </div>
+</section>
+
+<!-- 15 FILES -->
+<section class="slide">
+  <div class="kicker">13 · Deliverables</div>
+  <div class="grid2">
+    <div>
+      <h2>Files and how to run them</h2>
+      <table>
+        <tr><th>File</th><th>Content</th></tr>
+        <tr><td><code>MixedUse_Simple_Option3.gh</code></td><td>Grasshopper algorithm (11 stages, pseudo-code panels)</td></tr>
+        <tr><td><code>MixedUse_Sites_Option3.3dm</code></td><td>Plot curve + two test plots</td></tr>
+        <tr><td><code>MixedUse_Simple_Option3.rvt</code></td><td>Revit model written by the algorithm</td></tr>
+        <tr><td><code>images/</code></td><td>Screenshots of the outputs</td></tr>
+      </table>
+      <ul class="bul" style="margin-top:1.2rem">
+        <li>Open Revit 2024 → Rhino.Inside → Rhino, open the <code>.3dm</code>.</li>
+        <li>Open the <code>.gh</code>; set <code>Site Index</code> and the block / balcony sliders.</li>
+        <li>Read the ten checks in Stage 9, then press <strong>F5</strong> to write the model to Revit.</li>
+      </ul>
+    </div>
+    <figure><img src="images/09_Revit_3D_Final.jpg" alt=""><figcaption>Revit output</figcaption></figure>
+  </div>
+</section>
+
+<!-- 16 END -->
+<section class="slide title">
+  <div class="title-bg"></div>
+  <div class="title-wrap">
+    <div class="kicker">Thank you</div>
+    <h1>From a plot curve<br>to a native Revit model</h1>
+    <p>Ahmed Mahmoud · Group CFP3 · CPROEN Module 2</p>
+  </div>
+</section>
+
+</div>
+<div class="bar" id="bar"></div>
+<div class="nav"><button id="prev" aria-label="Previous slide">← Prev</button><span id="count"></span><button id="next" aria-label="Next slide">Next →</button></div>
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),i=0;
+  function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(e,k){e.classList.toggle('active',k===i)});
+    document.getElementById('count').textContent=(i+1)+' / '+s.length;
+    document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();show(i+1)}
+    if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();show(i-1)}
+    if(e.key==='Home')show(0); if(e.key==='End')show(s.length-1);});
+  var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));tx=null});
+  var h=parseInt((location.hash||'#1').slice(1),10);show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
