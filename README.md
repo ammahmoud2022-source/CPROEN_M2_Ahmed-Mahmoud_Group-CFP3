@@ -4,7 +4,7 @@
 
 A Rhino 8 + Grasshopper algorithm that takes a plot curve, generates a two-storey podium with three office blocks, checks every rule of the brief and writes the result to **Revit as native elements** through **Rhino.Inside.Revit**.
 
-▶ **[Open the presentation](https://ammahmoud2022-source.github.io/cproen_m2_ahmed-mahmoud_group-cfp3/)**
+▶ **[Open the presentation](https://ammahmoud2022-source.github.io/CPROEN_M2_Ahmed-Mahmoud_Group-CFP3/)**
 
 ![Final Revit model](images/09_Revit_3D_Final.jpg)
 
